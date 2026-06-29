@@ -1,0 +1,228 @@
+/* Futuristic Calendar Layout */
+
+:root {
+    --orb-size: 50px;
+    --orb-glow: 0 0 15px var(--primary);
+    --panel-width: 420px;
+    --header-height: auto;
+    /* Dynamic based on calendar size */
+}
+
+html,
+body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: visible;
+}
+
+body {
+    display: block;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+}
+
+.futuristic-container {
+    display: block;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.calendar-header-fixed {
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+
+.sticky-controls {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(10, 12, 18, 0.45);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    margin: 0 -20px;
+    padding: 10px 20px;
+}
+
+.scrollable-content {
+    padding-bottom: 50px;
+}
+
+/* ORB Toggle Buttons - Removed as requested */
+.orb-toggle {
+    display: none;
+}
+
+/* Overlay Panels */
+.overlay-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: var(--panel-width);
+    background: rgba(8, 10, 15, 0.7);
+    backdrop-filter: blur(25px) saturate(160%);
+    -webkit-backdrop-filter: blur(25px) saturate(160%);
+    z-index: 1500;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.overlay-panel.left {
+    left: 0;
+    transform: translateX(calc(-100% + 20px));
+    /* Peak out 20px */
+    border-right: 1px solid var(--border);
+}
+
+.overlay-panel.left::after {
+    content: "ACTIVE SESSION ◈";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: rotate(90deg) translateY(50%);
+    transform-origin: center right;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--primary);
+    background: var(--bg);
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    opacity: 0.8;
+}
+
+.overlay-panel.right {
+    right: 0;
+    transform: translateX(calc(100% - 20px));
+    /* Peak out 20px */
+    border-left: 1px solid var(--border);
+}
+
+.overlay-panel.right::after {
+    content: "◈ ANALYSIS";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: rotate(-90deg) translateY(-50%);
+    transform-origin: center left;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--primary);
+    background: var(--bg);
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    opacity: 0.8;
+}
+
+.overlay-panel.open {
+    transform: translateX(0) !important;
+}
+
+.overlay-panel.open::after {
+    display: none;
+}
+
+
+/* Astro Bars in Calendar Grid */
+.astro-bars-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+}
+
+.astro-bar {
+    height: 4px;
+    border-radius: 2px;
+    position: relative;
+    font-size: 0;
+}
+
+.astro-bar[data-sign="Aries"] {
+    background: #ff4d4d;
+}
+
+/* Fire */
+.astro-bar[data-sign="Leo"] {
+    background: #ff9f43;
+}
+
+.astro-bar[data-sign="Sagittarius"] {
+    background: #ffca28;
+}
+
+.astro-bar[data-sign="Taurus"] {
+    background: #4caf50;
+}
+
+/* Earth */
+.astro-bar[data-sign="Virgo"] {
+    background: #8bc34a;
+}
+
+.astro-bar[data-sign="Capricorn"] {
+    background: #795548;
+}
+
+.astro-bar[data-sign="Gemini"] {
+    background: #03a9f4;
+}
+
+/* Air */
+.astro-bar[data-sign="Libra"] {
+    background: #00bcd4;
+}
+
+.astro-bar[data-sign="Aquarius"] {
+    background: #2196f3;
+}
+
+.astro-bar[data-sign="Cancer"] {
+    background: #3f51b5;
+}
+
+/* Water */
+.astro-bar[data-sign="Scorpio"] {
+    background: #673ab7;
+}
+
+.astro-bar[data-sign="Pisces"] {
+    background: #9c27b0;
+}
+
+.astro-bar::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #000;
+    color: #fff;
+    padding: 2px 4px;
+    font-size: 9px;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.astro-bar:hover::after {
+    opacity: 1;
+}

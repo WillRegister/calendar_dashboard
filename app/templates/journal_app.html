@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Journal{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <a class="back" href="{{ url_for('main.index') }}">↩ Back</a>
+  <h1 class="title">Journal</h1>
+  <p class="subtitle">Create timestamped notes with mood, astronomy stamp, and gematria.</p>
+</section>
+
+<section class="detail">
+  <div class="panel" style="max-width: 1100px; margin: 0 auto;">
+    <div class="journal-layout">
+      <!-- Editor Panel -->
+      <div class="entries-panel" style="min-width:0;">
+        <div class="row" style="gap:20px; align-items: flex-end;">
+          <div>
+            <div class="label">Local Date & Time</div>
+            <input id="ts-local" type="datetime-local" class="input" />
+          </div>
+          <div>
+            <div class="label">Mood</div>
+            <div id="mood-stars" class="mood" role="radiogroup" aria-label="Mood rating">
+              <!-- stars injected -->
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="label">Notes</div>
+          <textarea id="notes" class="input" rows="6" placeholder="Write your entry..."></textarea>
+        </div>
+
+        <div class="row" style="margin-top:12px; align-items: center;">
+          <label class="checkbox"><input id="with-astro" type="checkbox" /> Stamp astronomy data</label>
+          <div class="row" id="astro-params" style="display:none;">
+            <div class="label">Lat</div>
+            <input id="lat" class="input" style="width:120px;" />
+            <div class="label">Lon</div>
+            <input id="lon" class="input" style="width:120px;" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="save" class="btn">Save Entry</button>
+          <button id="clear" class="btn ghost">Clear</button>
+          <a class="btn ghost" href="{{ url_for('main.calendar_page') }}">Open Calendar</a>
+          <span id="status" class="status"></span>
+        </div>
+
+        <div class="results" style="margin-top:16px;">
+          <div class="label">Preview with gematria</div>
+          <div id="preview" class="result-panel"></div>
+        </div>
+      </div>
+
+      <!-- Gematria Panel -->
+      <div class="calendar-panel" style="min-width:280px;">
+        <div class="label">Words & Values</div>
+        <div id="word-values" class="result-breakdown" style="margin-bottom:8px;"></div>
+        <div class="row">
+          <button id="add-words" class="btn ghost">Add words to DB</button>
+          <span id="db-status" class="status"></span>
+        </div>
+
+        <div class="matches-panel">
+          <div class="label">Matches for selected value</div>
+          <div id="matches" class="result-panel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/journal_app.js') }}" defer></script>
+{% endblock %}

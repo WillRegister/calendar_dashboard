@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+{% block title %}Calendar{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calendar-tabs.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calendar-futuristic.css') }}">
+
+
+
+<!-- Left Overlay Panel (Active Article) -->
+<div id="active-item-panel" class="overlay-panel left">
+  <button id="close-left-panel" class="close-btn-floating"
+    style="position: absolute; top: 10px; right: 10px; z-index: 10; background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+  <div id="left-panel-content" style="flex:1; overflow-y:auto; padding:15px; display:flex; flex-direction:column;">
+    <div id="active-session-section" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+      <div style="display:flex; justify-content:flex-end; align-items:center; margin-bottom:15px;">
+        <button class="btn-xs-outline" onclick="window.ActiveSession.clear()" style="font-size:0.65rem;">Clear
+          All</button>
+      </div>
+      <div id="session-words" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+        <!-- Rendered by ActiveSessionPanel.render() -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Overlay Panel (Analysis) -->
+<div id="side-panel" class="overlay-panel right">
+  <button id="close-side-panel" class="close-btn-floating"
+    style="position: absolute; top: 10px; left: 10px; z-index: 10; background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+  <div id="side-panel-content" class="side-panel-content" style="flex:1; overflow-y:auto; padding:15px;">
+    <!-- Rendered by AnalysisPanel.render() -->
+  </div>
+</div>
+
+<div class="futuristic-container">
+
+
+
+  <div class="calendar-panel" style="border:none; box-shadow:none; padding: 10px 20px; background:transparent;">
+    <div class="calendar-header">
+      <button id="prev-month" class="btn ghost" aria-label="Previous month">◀</button>
+      <div id="month-title" class="month-title"></div>
+      <button id="next-month" class="btn ghost" aria-label="Next month">▶</button>
+    </div>
+
+    <div class="calendar-grid" id="calendar-grid">
+      <!-- Days render here -->
+    </div>
+
+    <div class="legend" style="margin-top:5px; font-size:0.75em;">
+      <span class="dot has">●</span> data
+      · <span class="dot astro" style="color:gold;">★</span> event
+      · <span class="moon-phase">◑</span> moon
+    </div>
+
+    <!-- Selected Date Indicator -->
+    <div
+      style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction:column; gap:8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 0.9em; color: var(--muted);">Selected: <strong id="selected-date"
+            style="color:var(--primary); font-size:1.1em; margin-left:4px;">—</strong></div>
+        <button id="clear-date-btn" class="btn small ghost" style="padding: 2px 8px; font-size: 0.7em;">Clear
+          Filter</button>
+      </div>
+
+      <!-- Enhanced Metadata Display -->
+      <div id="date-metadata"
+        style="display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 12px; font-size: 0.75em; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div>DOY: <span id="meta-doy" style="color:var(--text); font-weight:600;">—</span> / <span id="meta-remaining"
+              style="font-size:0.9em;">—</span></div>
+          <div>Vernal: <span id="meta-vernal" style="color:var(--text); font-weight:600;">—</span></div>
+          <div>to Spring: <span id="meta-spring-next" style="color:var(--text); font-weight:600;">—</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div>to Summer: <span id="meta-summer" style="color:var(--text); font-weight:600;">—</span></div>
+          <div>to Autumn: <span id="meta-autumn" style="color:var(--text); font-weight:600;">—</span></div>
+          <div>to Winter: <span id="meta-winter" style="color:var(--text); font-weight:600;">—</span></div>
+        </div>
+        <div
+          style="display:flex; flex-direction:column; gap:6px; border-left: 1px dashed var(--border); padding-left: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="color:var(--primary); font-weight:700; text-transform:uppercase; font-size:0.85em;">Distance
+              Anchor</div>
+            <button id="anchor-today-btn" class="btn-xs-outline"
+              style="font-size:0.6em; padding:1px 4px;">Today</button>
+          </div>
+          <input id="anchor-date-input" type="date" class="input small"
+            style="padding:2px 4px; font-size:1em; background:rgba(255,255,255,0.05); border:1px solid rgba(var(--primary-rgb),0.2); width:100%; border-radius:4px;">
+          <div style="font-size:1.1em; color:var(--text); font-family: 'JetBrains Mono', monospace;">
+            <span id="meta-distance" style="color:var(--primary); font-weight:700;">—</span>
+          </div>
+        </div>
+
+        <div
+          style="grid-column: span 3; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 4px; display: flex; gap: 15px;">
+          <span>M+D+Y: <strong id="meta-num-full" style="color:var(--primary);">—</strong></span>
+          <span>M+D+YY: <strong id="meta-num-short" style="color:var(--accent);">—</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scrollable Content Area -->
+<div class="scrollable-content">
+  <div class="info-panel" style="display:flex; flex-direction:column; max-width: 900px; margin: 0 auto;">
+
+    <div class="sticky-controls">
+      <div class="tabs-header" role="tablist">
+        <button class="tab-btn active" data-tab="journal">Journal</button>
+        <button class="tab-btn" data-tab="history">History</button>
+        <button class="tab-btn" data-tab="news">News</button>
+        <button class="tab-btn" data-tab="research">Research</button>
+        <button class="tab-btn" data-tab="astro">Astro</button>
+        <button class="tab-btn" data-tab="events">Events</button>
+        <button class="tab-btn" data-tab="calculator">Calc</button>
+        <button class="tab-btn" data-tab="search" id="tab-btn-search">Search</button>
+      </div>
+
+      <!-- Shared Search & Filter -->
+      {% include 'partials/filter_panel.html' %}
+
+      <!-- JOURNAL TAB -->
+      <div id="tab-journal" class="tab-content active">
+        <div id="entries" class="entries-list" aria-live="polite"></div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="tab-history" class="tab-content" style="flex-direction:column;">
+        <div class="sub-tabs" id="history-subtabs">
+          <button class="sub-tab-btn active" data-sub="all">All</button>
+          <button class="sub-tab-btn" data-sub="event">Events</button>
+          <button class="sub-tab-btn" data-sub="birth">Births</button>
+          <button class="sub-tab-btn" data-sub="death">Deaths</button>
+        </div>
+        <div id="history-loading" style="display:none; color:var(--muted); padding:20px; text-align:center;">Loading
+          history...</div>
+        <div id="history-list" class="history-list">
+          <div style="color:var(--muted); padding:20px; text-align:center;">Select a date to view historical events.
+          </div>
+        </div>
+      </div>
+
+      <!-- NEWS TAB -->
+      <div id="tab-news" class="tab-content" style="flex-direction:column;">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 10px;">
+          <div style="font-size:0.75em; text-transform:uppercase; color:var(--muted); font-weight:600;">Latest
+            Headlines</div>
+          <select id="news-topic-select" class="input small" style="width:auto; padding:2px 8px; font-size:0.8em;">
+            <option value="AGGREGATE">Everything</option>
+            <option value="">Top Stories</option>
+            <option value="WORLD">World</option>
+            <option value="NATION">Nation</option>
+            <option value="BUSINESS">Business</option>
+            <option value="TECHNOLOGY">Tech</option>
+            <option value="ENTERTAINMENT">Entertainment</option>
+            <option value="SPORTS">Sports</option>
+            <option value="SCIENCE">Science</option>
+            <option value="HEALTH">Health</option>
+          </select>
+        </div>
+        <div id="news-loading" style="display:none; color:var(--muted); padding:20px; text-align:center;">Loading
+          headlines...</div>
+        <div id="news-list" class="news-list">
+          <div style="padding:20px; text-align:center; color:var(--muted);">Select a date to view historical news, or
+            today for latest stories.</div>
+        </div>
+      </div>
+
+      <!-- RESEARCH TAB -->
+      <div id="tab-research" class="tab-content" style="flex-direction:column;">
+
+        <div id="research-loading" style="display:none; color:var(--muted); padding:20px; text-align:center;">
+          Querying arXiv...</div>
+        <div id="research-list" class="news-list">
+          <div style="padding:20px; text-align:center; color:var(--muted);">Search for latest papers above.</div>
+        </div>
+      </div>
+
+      <div id="tab-astro" class="tab-content">
+        <div
+          style="max-width:1400px; margin:0 auto; padding-top:15px; display:flex; flex-direction:column; align-items:center;">
+
+          <div style="display:flex; justify-content:center; margin-bottom: 15px; width:100%;">
+            <label class="checkbox"
+              style="font-size: 0.9em; color: var(--text-main); cursor:pointer; background: rgba(var(--primary-rgb), 0.15); padding: 8px 20px; border-radius: 25px; border: 1px solid rgba(var(--primary-rgb), 0.3); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+              <input type="checkbox" id="astro-live-toggle" style="width:16px; height:16px;"> 📡 Live Transitions
+            </label>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center; width:100%;">
+            <div style="flex:0 0 auto; display:flex; flex-direction:column; align-items:center;">
+              <h3
+                style="text-align:center; color:var(--primary); font-size:1em; margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; font-weight:800;">
+                Zodiac Wheel</h3>
+              <div id="wheel" style="display:flex; justify-content:center; align-items:center;"></div>
+            </div>
+            <div style="flex:1; min-width:300px;">
+              <div id="astro-tab-status" style="text-align:center; margin-bottom:10px; color:var(--primary);"></div>
+              <div id="astro-tab-results" class="results">
+                <div style="text-align:center; padding:20px; color:var(--muted);">Select a date to view astronomy data.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENTS TAB -->
+      <div id="tab-events" class="tab-content" style="flex-direction:column;">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:0 10px;">
+          <h3 style="margin:0; font-size:0.8em; text-transform:uppercase; letter-spacing:1px; color:var(--primary);">
+            Calendar Events</h3>
+          <div style="display:flex; gap:10px;">
+            <button id="open-add-event-modal" class="btn small primary" style="font-size:0.7em;">+ Add Event</button>
+          </div>
+        </div>
+        <div id="events-list" class="news-list" style="margin-bottom: 30px;">
+          <div style="padding:20px; text-align:center; color:var(--muted);">Select a date to view or add events.</div>
+        </div>
+
+        <div style="padding:0 10px; border-top: 1px solid var(--border); padding-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3 style="margin:0; font-size:0.8em; text-transform:uppercase; letter-spacing:1px; color:var(--primary);">
+              Saved Session Lists</h3>
+            <button id="refresh-sessions-btn" class="btn small ghost" style="font-size:0.7em;">Refresh</button>
+          </div>
+          <div id="saved-sessions-list" class="news-list">
+            <div style="padding:20px; text-align:center; color:var(--muted);">Loading saved sessions...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALCULATOR TAB -->
+      <div id="tab-calculator" class="tab-content">
+        {% include 'partials/gematria_calculator.html' %}
+        <div style="margin-top: 20px;">
+          {% include 'partials/gematria_matches.html' %}
+        </div>
+      </div>
+
+      <!-- SEARCH TAB (Universal Results) -->
+      <div id="tab-search" class="tab-content" style="flex-direction:column;">
+        <div id="search-loading" style="display:none; color:var(--muted); padding:20px; text-align:center;">Searching
+          database...</div>
+        <div id="search-results-list" class="news-list">
+          <div style="padding:20px; text-align:center; color:var(--muted);">Global search across Journal, News, and
+            History.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- Event Modal -->
+<div id="event-modal" class="modal-overlay">
+  <div class="modal-content futuristic-card">
+    <div class="modal-header">
+      <h3>Add Calendar Event</h3>
+      <button class="close-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label>Title</label>
+        <input type="text" id="event-title" class="input" placeholder="Event title...">
+      </div>
+      <div class="input-group">
+        <label>Description</label>
+        <textarea id="event-desc" class="input" placeholder="Details..." rows="3"></textarea>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="input-group">
+          <label>Date</label>
+          <input type="date" id="event-date" class="input">
+        </div>
+        <div class="input-group">
+          <label>Time (optional)</label>
+          <input type="time" id="event-time" class="input">
+        </div>
+      </div>
+      <button id="save-event-btn" class="btn primary" style="width:100%; margin-top:15px;">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-content {
+    width: 400px;
+    max-width: 90%;
+    background: var(--bg-card);
+    border: 1px solid var(--primary);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(var(--primary-rgb), 0.2);
+  }
+
+  .input-group {
+    margin-bottom: 15px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.8em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    color: var(--primary);
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.5em;
+  }
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/astro-cards.css') }}">
+<script src="{{ url_for('static', filename='js/astro_wheel.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/astronomy.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/astro-cards.css') }}">
+<script src="{{ url_for('static', filename='js/astro_wheel.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/astronomy.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/journal_filter.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/word-analyzer.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ui-manager.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/modules/main-calendar.js') }}" defer></script>
+<script type="module">
+  import { ActiveSessionPanel } from "{{ url_for('static', filename='js/modules/active-session-panel.js') }}";
+  import { AnalysisPanel } from "{{ url_for('static', filename='js/modules/analysis-panel.js') }}";
+  import { GematriaCalculator } from "{{ url_for('static', filename='js/modules/gematria-component.js') }}";
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.UIManager) {
+      window.UIManager.init();
+
+      // Initialize Analysis Panel
+      const analysis = new AnalysisPanel('side-panel', 'side-panel-content');
+      window.UIManager.setAnalysisPanel(analysis);
+
+      // Initialize Active Session Panel
+      const session = new ActiveSessionPanel('session-words', 'active-item-panel');
+      window.UIManager.setSessionPanel(session);
+
+      // Initialize Calculator
+      const calc = new GematriaCalculator('gematria-calculator-component');
+    }
+  });
+</script>
+{% endblock %}

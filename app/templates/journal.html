@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Journal Calendar{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <a class="back" href="{{ url_for('index') }}">← Back</a>
+    <h1 class="title">Journal Calendar</h1>
+    <p class="subtitle">Select a date to view entries, or search notes.</p>
+  </section>
+
+  <section class="detail">
+    <div class="panel" style="max-width: 1100px; margin: 0 auto;">
+      <div class="journal-layout">
+        <div class="calendar-panel">
+          <div class="calendar-header">
+            <button id="prev-month" class="btn ghost" aria-label="Previous month">◀</button>
+            <div id="month-title" class="month-title"></div>
+            <button id="next-month" class="btn ghost" aria-label="Next month">▶</button>
+          </div>
+          <div class="calendar-grid" id="calendar-grid">
+            <!-- Days render here -->
+          </div>
+          <div class="legend"><span class="dot has">●</span> has entries</div>
+        </div>
+
+        <div class="entries-panel">
+          <div class="row" style="justify-content: space-between; align-items: center;">
+            <div>
+              <div class="label">Search</div>
+              <input id="search" class="input" placeholder="Search notes..." />
+            </div>
+            <div>
+              <div class="label">Selected Date</div>
+              <div id="selected-date" class="selected-date">—</div>
+            </div>
+          </div>
+
+          <div id="entries" class="entries-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/journal.js') }}" defer></script>
+{% endblock %}

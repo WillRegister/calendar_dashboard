@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }} · Project{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <a class="back" href="{{ url_for('main.index') }}">← Back</a>
+  <h1 class="title">{{ project.title }}</h1>
+  <p class="subtitle">{{ project.description }}</p>
+  {% if project.tags %}
+  <div class="tags">
+    {% for t in project.tags %}
+    <span class="tag">{{ t }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="detail">
+  <div class="panel">
+    <h3>About</h3>
+    <p>
+      This is a placeholder page for <strong>{{ project.title }}</strong>. Replace this
+      content with your project’s docs, screenshots, and links.
+    </p>
+    {% if project.url %}
+    <p>
+      External link: <a href="{{ project.url }}" target="_blank" rel="noopener">{{ project.url }}</a>
+    </p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Astronomy{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <a class="back" href="{{ url_for('main.index') }}">← Back</a>
+  <h1 class="title">Astronomy</h1>
+  <p class="subtitle">Current ecliptic longitudes, lunar facts, and Venus/Mercury elongations (UTC, default: Carthage,
+    MO).</p>
+</section>
+
+<section class="detail">
+  <div class="panel" style="max-width: 1100px; margin: 0 auto;">
+    <div class="row" style="align-items: end; gap: 12px; flex-wrap: wrap;">
+      <div>
+        <div class="field">
+          <label class="label">Date & Time (Local)</label>
+          <input id="ts" class="input" type="datetime-local" step="1" />
+        </div>
+      </div>
+      <div>
+        <div class="label">Latitude</div>
+        <input id="lat" class="input" placeholder="37.1765" />
+      </div>
+      <div>
+        <div class="label">Longitude</div>
+        <input id="lon" class="input" placeholder="-94.3100" />
+      </div>
+      <button id="now" class="btn" type="button">Now</button>
+      <button id="compute" class="btn" type="button">Compute</button>
+      <label class="checkbox" style="display:flex; align-items:center; gap:8px; font-size:0.9em; cursor:pointer;">
+        <input type="checkbox" id="real-time-clock" style="width:16px; height:16px;" />
+        Real-time Clock
+      </label>
+      <span id="status" class="status"></span>
+    </div>
+
+    <div id="astro" class="results" style="margin-top: 12px;"></div>
+
+    <hr style="margin:16px 0; border: none; border-top: 1px solid var(--border);" />
+    <h3 style="margin:0 0 8px;">Zodiac Wheel</h3>
+    <div id="wheel"></div>
+  </div>
+</section>
+
+<style>
+  .axis-label.mc {
+    fill: gold;
+  }
+
+  .home-card {
+    border: 1px solid var(--primary) !important;
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(0, 0, 0, 0.2)) !important;
+    box-shadow: 0 0 15px rgba(var(--primary-rgb), 0.2);
+  }
+
+  .home-card .glyph {
+    filter: drop-shadow(0 0 5px var(--primary));
+  }
+
+  .axis-label {
+    fill: var(--text-muted);
+    font-size: 10px;
+    font-weight: bold;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+  }
+
+  .axis-label.asc {
+    fill: var(--primary);
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/astro-cards.css') }}">
+<script src="{{ url_for('static', filename='js/astro_wheel.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/astronomy.js') }}" defer></script>
+{% endblock %}

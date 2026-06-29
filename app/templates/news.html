@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block title %}News{% endblock %}
+
+{% block content %}
+<style>
+    /* News Page Specific Styles */
+    .news-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .search-section {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .search-input {
+        width: 100%;
+        max-width: 600px;
+        padding: 15px 20px;
+        font-size: 1.2em;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        transition: all 0.2s;
+    }
+
+    .search-input:focus {
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+        transform: scale(1.02);
+    }
+
+    .news-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 24px;
+    }
+
+    .article-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .article-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .article-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: #000;
+    }
+
+    .article-body {
+        padding: 16px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .article-source {
+        color: var(--primary);
+        font-size: 0.8em;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .article-title {
+        font-size: 1.1em;
+        font-weight: 700;
+        margin-bottom: 8px;
+        line-height: 1.4;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .article-desc {
+        font-size: 0.9em;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 16px;
+        flex-grow: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .article-date {
+        font-size: 0.8em;
+        color: var(--muted);
+        opacity: 0.7;
+        text-align: right;
+        margin-top: auto;
+    }
+</style>
+
+<div class="news-container">
+    <section class="hero" style="padding-bottom:20px;">
+        <a class="back" href="{{ url_for('main.index') }}">← Back</a>
+        <h1 class="title">Global News</h1>
+        <p class="subtitle">Latest headlines and search powered by NewsAPI</p>
+    </section>
+
+    <div class="search-section">
+        <input type="text" id="news-search" class="search-input" placeholder="Search for Tesla, Apple, Politics..."
+            autofocus>
+    </div>
+
+    <div id="loading" style="display:none; text-align:center; padding:40px;">
+        <div style="color:var(--muted);">Loading articles...</div>
+    </div>
+
+    <div id="results-area" class="news-grid">
+        <!-- Articles go here -->
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById('news-search');
+    const resultsArea = document.getElementById('results-area');
+    const loading = document.getElementById('loading');
+
+    let searchDebounce;
+
+    // Initial Load
+    window.addEventListener('DOMContentLoaded', () => {
+        fetchNews('/news/api/top');
+    });
+
+    // Search Listener
+    searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim();
+        clearTimeout(searchDebounce);
+
+        // Only search if length > 2
+        if (q.length > 2) {
+            searchDebounce = setTimeout(() => {
+                fetchNews(`/news/api/search?q=${encodeURIComponent(q)}`);
+            }, 800);
+        } else if (q.length === 0) {
+            // Back to top headlines
+            fetchNews('/news/api/top');
+        }
+    });
+
+    async function fetchNews(url) {
+        resultsArea.style.opacity = '0.5';
+        loading.style.display = 'block';
+
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.error) throw new Error(data.error);
+            if (data.status === 'error') throw new Error(data.message);
+
+            renderArticles(data.articles || []);
+        } catch (e) {
+            resultsArea.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--danger); padding:20px;">Error: ${e.message}</div>`;
+        } finally {
+            resultsArea.style.opacity = '1';
+            loading.style.display = 'none';
+        }
+    }
+
+    function renderArticles(articles) {
+        if (articles.length === 0) {
+            resultsArea.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted);">No articles found.</div>';
+            return;
+        }
+
+        resultsArea.innerHTML = articles.map(art => {
+            // Filter out removed articles
+            if (art.title === '[Removed]') return '';
+
+            const imgStyle = art.urlToImage ? `style="background-image:url('${art.urlToImage}')"` : '';
+            const imgTag = art.urlToImage ? `<img src="${art.urlToImage}" class="article-img" loading="lazy" alt="Image">` : `<div class="article-img" style="background:#222; display:flex; align-items:center; justify-content:center; color:#555;">No Image</div>`;
+            const dateStr = new Date(art.publishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+            return `
+            <div class="article-card">
+                <a href="${art.url}" target="_blank" style="text-decoration:none;">
+                    ${imgTag}
+                </a>
+                <div class="article-body">
+                    <div class="article-source">${art.source.name || 'Unknown'}</div>
+                    <a href="${art.url}" target="_blank" class="article-title">${art.title}</a>
+                    <div class="article-desc">${art.description || ''}</div>
+                    <div class="article-date">${dateStr}</div>
+                </div>
+            </div>
+        `;
+        }).join('');
+    }
+</script>
+{% endblock %}

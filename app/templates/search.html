@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Search Project{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calendar-futuristic.css') }}">
+<style>
+    .search-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 15px;
+        overflow-y: auto;
+        padding-bottom: 20px;
+        flex-grow: 1;
+    }
+
+    .result-card {
+        background: var(--surface-1);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 15px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        border-color: var(--primary);
+    }
+
+    .res-type {
+        font-size: 0.7em;
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-bottom: 5px;
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: #fff;
+    }
+
+    .res-type.journal {
+        background: var(--accent);
+    }
+
+    .res-type.news {
+        background: #4caf50;
+    }
+
+    .res-type.history {
+        background: #ff9800;
+    }
+
+    .res-type.gematria {
+        background: #9c27b0;
+    }
+
+    .res-date {
+        font-size: 0.8em;
+        color: var(--muted);
+        float: right;
+    }
+
+    .res-title {
+        font-size: 1.1em;
+        font-weight: bold;
+        margin: 8px 0;
+        color: var(--text);
+        text-decoration: none;
+        display: block;
+    }
+
+    .res-snippet {
+        font-size: 0.9em;
+        color: var(--text-dim);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div style="margin-bottom: 20px;">
+        <h2 class="neon-text" style="margin-top:0;">Universal Search</h2>
+
+        <!-- Reusing the partial -->
+        {% include 'partials/filter_panel.html' %}
+    </div>
+
+    <div id="results-area" class="results-grid">
+        <div style="grid-column: 1/-1; text-align: center; color: var(--muted); margin-top: 50px;">
+            Enter a query to search across Journal, News, History, and Gematria.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+    import { SearchFilter } from "{{ url_for('static', filename='js/modules/search-filter.js') }}";
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const resultsArea = document.getElementById('results-area');
+
+        // Init shared component
+        const sf = new SearchFilter();
+
+        // Debounce timer
+        let timer = null;
+
+        sf.onUpdate(async (state) => {
+            const q = state.query;
+            const filters = state.filters; // We can pass these to API later if we expand API
+
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => performSearch(q, filters), 300);
+        });
+
+        async function performSearch(query, filters) {
+            if (!query || query.length < 2) {
+                resultsArea.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--muted); margin-top: 50px;">Type at least 2 characters...</div>';
+                return;
+            }
+
+            resultsArea.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--muted);">Searching...</div>';
+
+            try {
+                const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                renderResults(data.results);
+            } catch (e) {
+                resultsArea.innerHTML = `<div style="color:var(--danger)">Error: ${e.message}</div>`;
+            }
+        }
+
+        function renderResults(items) {
+            if (!items || items.length === 0) {
+                resultsArea.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--muted);">No results found.</div>';
+                return;
+            }
+
+            resultsArea.innerHTML = items.map(item => `
+                <div class="result-card">
+                    <div>
+                        <span class="res-type ${item.type}">${item.type}</span>
+                        <span class="res-date">${item.date || ''}</span>
+                    </div>
+                    <a href="${item.url}" class="res-title" target="${item.url === '#' ? '' : '_blank'}">${item.title}</a>
+                    <div class="res-snippet">${item.snippet || ''}</div>
+                </div>
+            `).join('');
+        }
+    });
+</script>
+{% endblock %}

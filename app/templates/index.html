@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Projects · Futuristic Hub{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="title">Projects</h1>
+  <p class="subtitle">A curated lab of experiments and tools.</p>
+</section>
+
+<section id="projects" class="grid-cards">
+  {% for p in projects %}
+  <a class="card" href="{{ p.url or url_for('main.project_detail', slug=p.slug) }}" aria-label="Open {{ p.title }}">
+    <div class="card-glow"></div>
+    <div class="card-content">
+      <h2 class="card-title">{{ p.title }}</h2>
+      <p class="card-desc">{{ p.description }}</p>
+      {% if p.tags %}
+      <div class="tags">
+        {% for t in p.tags %}
+        <span class="tag">{{ t }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="card-accent" aria-hidden="true"></div>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

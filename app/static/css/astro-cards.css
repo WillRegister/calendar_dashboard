@@ -1,0 +1,303 @@
+/* Astro Grid */
+.astro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* Compact mode for tab view */
+.astro-grid.compact {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.astro-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.astro-grid.compact .astro-card {
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.astro-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.astro-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at top right, rgba(var(--primary-rgb), 0.1), transparent);
+    pointer-events: none;
+}
+
+.astro-card .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+}
+
+.astro-grid.compact .astro-card .card-header {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    gap: 6px;
+}
+
+.astro-card .glyph {
+    font-size: 1.8em;
+    filter: drop-shadow(0 0 8px currentColor);
+}
+
+.astro-grid.compact .astro-card .glyph {
+    font-size: 1.4em;
+}
+
+.astro-card .name {
+    font-weight: 700;
+    flex: 1;
+    font-size: 1.1em;
+    letter-spacing: 0.5px;
+    color: var(--text-main);
+}
+
+.astro-grid.compact .astro-card .name {
+    font-size: 0.9em;
+}
+
+.astro-card .lon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+.astro-grid.compact .astro-card .lon {
+    font-size: 0.75em;
+}
+
+.astro-card .card-body {
+    font-size: 0.85em;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.astro-grid.compact .astro-card .card-body {
+    font-size: 0.75em;
+    gap: 4px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.label-xs {
+    font-weight: 500;
+    color: var(--text-muted);
+    font-size: 0.9em;
+}
+
+.value-xs {
+    text-align: right;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+/* Home Card Special Style */
+.home-card {
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.15), rgba(0, 0, 0, 0.4)) !important;
+    border: 1px solid rgba(var(--primary-rgb), 0.3) !important;
+}
+
+.home-card .glyph {
+    filter: drop-shadow(0 0 12px var(--primary));
+}
+
+/* Aspects Grid */
+.aspects-grid-container {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(10, 12, 18, 0.6);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow-x: auto;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.aspects-grid-container.compact {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.aspects-grid-title {
+    font-size: 1em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 800;
+    text-shadow: 0 0 10px rgba(var(--primary-rgb), 0.5);
+}
+
+.aspects-grid-container.compact .aspects-grid-title {
+    font-size: 0.8em;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+}
+
+.aspects-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+}
+
+.aspects-grid-container.compact .aspects-table {
+    font-size: 0.75em;
+    border-spacing: 2px;
+}
+
+.aspects-table th,
+.aspects-table td {
+    padding: 12px 10px;
+    text-align: center;
+    border-radius: 6px;
+    min-width: 80px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.aspects-grid-container.compact .aspects-table th,
+.aspects-grid-container.compact .aspects-table td {
+    padding: 6px 4px;
+    min-width: 55px;
+    font-size: 0.95em;
+}
+
+.aspects-table th {
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary);
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+.aspects-table .body-label {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-main);
+    font-weight: bold;
+    text-align: left;
+    white-space: nowrap;
+    padding-left: 12px;
+}
+
+.aspects-grid-container.compact .aspects-table .body-label {
+    padding-left: 6px;
+}
+
+.aspects-table .empty-cell {
+    background: rgba(255, 255, 255, 0.01);
+    color: rgba(255, 255, 255, 0.05);
+}
+
+/* Aspect Colors - High Vibrancy */
+.aspect-cell {
+    transition: all 0.3s ease;
+    cursor: help;
+}
+
+.aspect-cell:hover {
+    filter: brightness(1.3);
+    transform: scale(1.05);
+    z-index: 10;
+    box-shadow: 0 0 15px currentColor;
+}
+
+.aspect-conjunction {
+    background: rgba(255, 215, 0, 0.1);
+    color: #FFD700;
+    border: 1px solid rgba(255, 215, 0, 0.4) !important;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+.aspect-sextile {
+    background: rgba(0, 255, 127, 0.1);
+    color: #00FF7F;
+    border: 1px solid rgba(0, 255, 127, 0.4) !important;
+    text-shadow: 0 0 8px rgba(0, 255, 127, 0.4);
+}
+
+.aspect-square {
+    background: rgba(255, 69, 0, 0.1);
+    color: #FF4500;
+    border: 1px solid rgba(255, 69, 0, 0.4) !important;
+    text-shadow: 0 0 8px rgba(255, 69, 0, 0.4);
+}
+
+.aspect-trine {
+    background: rgba(30, 144, 255, 0.1);
+    color: #1E90FF;
+    border: 1px solid rgba(30, 144, 255, 0.4) !important;
+    text-shadow: 0 0 8px rgba(30, 144, 255, 0.4);
+}
+
+.aspect-opposition {
+    background: rgba(255, 0, 127, 0.1);
+    color: #FF007F;
+    border: 1px solid rgba(255, 0, 127, 0.4) !important;
+    text-shadow: 0 0 8px rgba(255, 0, 127, 0.4);
+}
+
+.aspect-glyph {
+    font-size: 1.5em;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.aspects-grid-container.compact .aspect-glyph {
+    font-size: 1.2em;
+}
+
+.aspect-deg {
+    font-weight: 800;
+    display: block;
+    font-size: 1.1em;
+}
+
+.aspects-grid-container.compact .aspect-deg {
+    font-size: 1em;
+}
+
+.aspect-orb {
+    font-size: 0.7em;
+    opacity: 0.9;
+    display: block;
+    font-weight: 400;
+}

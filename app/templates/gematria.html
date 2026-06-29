@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Gematria Calculator{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gematria-updates.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dual-panel-layout container small">
+  <!-- Left Panel: Active Session -->
+  <aside class="left-panel active" id="active-session-panel">
+    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="margin:0; font-size: 1.1em; color: var(--primary);">Active Session</h3>
+      <button id="clear-session" class="btn small ghost" title="Clear all" style="padding: 2px 8px;">Clear</button>
+    </div>
+    <div id="session-words" class="session-list" style="flex:1; overflow-y:auto;">
+      <!-- Session words appear here -->
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <main class="main-column">
+    <!-- Calculator Component -->
+    {% include 'partials/gematria_calculator.html' %}
+
+    <!-- Matches Component -->
+    {% include 'partials/gematria_matches.html' %}
+  </main>
+</div>
+
+<!-- Right Side Panel: Word Analysis -->
+<div id="side-panel" class="side-panel">
+  <div class="side-panel-header">
+    <h3>Analysis</h3>
+    <button id="close-side-panel" class="close-btn">&times;</button>
+  </div>
+  <div id="side-panel-content" class="side-panel-content">
+    <div style="color:var(--muted); font-style:italic; padding:20px; text-align:center;">
+      Details for selected words will appear here.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/word-analyzer.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ui-manager.js') }}" defer></script>
+<script type="module">
+  import { GematriaCalculator } from "{{ url_for('static', filename='js/modules/gematria-component.js') }}";
+  import { ActiveSessionPanel } from "{{ url_for('static', filename='js/modules/active-session-panel.js') }}";
+  import { AnalysisPanel } from "{{ url_for('static', filename='js/modules/analysis-panel.js') }}";
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.UIManager) window.UIManager.init();
+
+    // Initialize Analysis Panel
+    const analysis = new AnalysisPanel('side-panel', 'side-panel-content');
+    if (window.UIManager) window.UIManager.setAnalysisPanel(analysis);
+
+    // Initialize Active Session Panel
+    const session = new ActiveSessionPanel('session-words');
+    if (window.UIManager) window.UIManager.setSessionPanel(session);
+
+    // Initialize Calculator (it internally creates a GematriaMatches component)
+    const calc = new GematriaCalculator('gematria-calculator-component');
+
+    // Wire up Clear Session button (Data only)
+    const clrSess = document.getElementById('clear-session');
+    if (clrSess) {
+      import("{{ url_for('static', filename='js/modules/active-session.js') }}").then(m => {
+        clrSess.onclick = () => m.ActiveSession.clear();
+      });
+    }
+  });
+</script>
+{% endblock %}
